@@ -1,0 +1,56 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>Buat Report Gangguan Network</h1>
+<form method="post" enctype="multipart/form-data" class="form">
+  <label>Cluster
+    <select name="cluster" required>
+      {% for c in clusters %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Judul
+    <input type="text" name="title" placeholder="Ringkas & jelas" required />
+  </label>
+  <label>Detail Keluhan (text)
+    <textarea name="description" rows="5" placeholder="Uraikan user experience pelanggan" required></textarea>
+  </label>
+
+  <fieldset>
+    <legend>Lampiran (opsional)</legend>
+    <label>Screenshot Speed Test
+      <input type="file" name="speedtest" accept="image/*,.pdf" capture="environment" />
+    </label>
+    <label>Screenshot GNet Track
+      <input type="file" name="gnet" accept="image/*,.pdf" capture="environment" />
+    </label>
+    <label>Share Location (screenshot)
+      <input type="file" name="location_img" accept="image/*,.pdf" capture="environment" />
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Koordinat</legend>
+    <div class="grid-2">
+      <label>Latitude
+        <input type="text" name="latitude" id="lat" />
+      </label>
+      <label>Longitude
+        <input type="text" name="longitude" id="lng" />
+      </label>
+    </div>
+    <button type="button" id="locBtn" class="btn-outline">Ambil Lokasi Otomatis</button>
+  </fieldset>
+
+  <button type="submit" class="btn-primary full">Simpan Report</button>
+</form>
+
+<script>
+  document.getElementById('locBtn').addEventListener('click', ()=>{
+    if (!navigator.geolocation) return alert('Geolocation tidak tersedia');
+    navigator.geolocation.getCurrentPosition((pos)=>{
+      document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
+    }, (err)=> alert('Gagal ambil lokasi: '+err.message));
+  });
+</script>
+{% endblock %}

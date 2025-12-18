@@ -1,0 +1,25 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>Daftar Report</h1>
+<table class="table">
+  <thead>
+    <tr>
+      <th>ID</th><th>Cluster</th><th>Judul</th><th>Status</th><th>Dibuat</th><th>Oleh</th><th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r['id'] }}</td>
+        <td>{{ r['cluster'] }}</td>
+        <td>{{ r['title'] }}</td>
+        <td><span class="badge">{{ r['status'] }}</span></td>
+        <td>{{ r['created_at'] }}</td>
+        <td>{{ r['creator_name'] }}</td>
+        <td><a href="{{ url_for('report_view', rid=r['id']) }}" class="btn-secondary">Lihat</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

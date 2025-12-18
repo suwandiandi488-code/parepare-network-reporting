@@ -1,0 +1,18 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>Login – Pegawai Organik Branch Parepare</h1>
+<form method="post" class="form">
+  <label>Email
+    <input type="email" name="email" required />
+  </label>
+  <label>Password
+    <input type="password" name="password" required />
+  </label>
+  <button type="submit" class="btn-primary full">Masuk</button>
+  <p class="muted">Demo:
+    <br>Mobile: mobile@parepare.co.id / mobile123
+    <br>Network: network@parepare.co.id / network123
+  </p>
+</form>
+{% endblock %}

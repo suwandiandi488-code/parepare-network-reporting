@@ -1,0 +1,67 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>Dashboard – Ringkasan Per Cluster</h1>
+<form method="get" class="form-inline">
+  <label>Mulai <input type="date" name="start_date" value="{{ start_date }}" /></label>
+  <label>Sampai <input type="date" name="end_date" value="{{ end_date }}" /></label>
+  <label>Tahun <input type="number" name="year" value="{{ year }}" /></label>
+  <button type="submit" class="btn-secondary">Terapkan</button>
+  <a class="btn-outline" href="{{ url_for('export_excel', start_date=start_date, end_date=end_date) }}">Export Excel</a>
+</form>
+
+<div class="grid">
+  {% for c in clusters %}
+    <div class="card">
+      <h3>{{ c }}</h3>
+      <ul>
+        <li>To Do: <strong>{{ summary[c]['To Do'] }}</strong></li>
+        <li>On Progress: <strong>{{ summary[c]['On Progress'] }}</strong></li>
+        <li>Done: <strong>{{ summary[c]['Done'] }}</strong></li>
+      </ul>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr; margin-top:16px;">
+  <div class="card">
+    <h3>Distribusi Status per Cluster</h3>
+    <canvas id="chartStatus"></canvas>
+  </div>
+  <div class="card">
+    <h3>Volume Report per Tanggal</h3>
+    <canvas id="chartTimeline"></canvas>
+  </div>
+</div>
+
+<script>
+  const clusters = {{ clusters|tojson }};
+  const summary = {{ summary|tojson }};
+  const labels = clusters;
+  const todo = clusters.map(c => summary[c]['To Do']);
+  const progress = clusters.map(c => summary[c]['On Progress']);
+  const done = clusters.map(c => summary[c]['Done']);
+
+  new Chart(document.getElementById('chartStatus'), {
+    type: 'bar', data: { labels,
+      datasets: [
+        { label: 'To Do', data: todo, backgroundColor: '#ffcf5c' },
+        { label: 'On Progress', data: progress, backgroundColor: '#4f8cff' },
+        { label: 'Done', data: done, backgroundColor: '#00d4aa' }
+      ] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true } } }
+  });
+
+  const reports = {{ reports|tojson }};
+  const byDate = {};
+  for (const r of reports){
+    const d = r.created_at.substring(0,10);
+    byDate[d] = (byDate[d]||0)+1;
+  }
+  const labelsT = Object.keys(byDate).sort();
+  const dataT = labelsT.map(d=>byDate[d]);
+  new Chart(document.getElementById('chartTimeline'), {
+    type: 'line', data: { labels: labelsT, datasets: [{ label: 'Jumlah Report', data: dataT, borderColor: '#4f8cff', backgroundColor: 'rgba(79,140,255,0.2)' }] }, options: { responsive: true }
+  });
+</script>
+{% endblock %}

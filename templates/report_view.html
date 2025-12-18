@@ -1,0 +1,102 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<h1>Report #{{ r['id'] }} – {{ r['cluster'] }}</h1>
+<div class="card">
+  <h3>{{ r['title'] }}</h3>
+  <p class="muted">Dibuat: {{ r['created_at'] }} oleh {{ r['creator_name'] }}</p>
+  <p>Status: <span class="badge">{{ r['status'] }}</span></p>
+  <p>{{ r['description'] }}</p>
+
+  <div class="grid-3">
+    {% if r['speedtest_path'] %}
+    <div>
+      <h4>Speed Test</h4>
+      <img class="img" src="{{ url_for('serve_uploads', fname=r['speedtest_path']) }}" alt="speed test" />
+    </div>
+    {% endif %}
+    {% if r['gnet_path'] %}
+    <div>
+      <h4>GNet Track</h4>
+      <img class="img" src="{{ url_for('serve_uploads', fname=r['gnet_path']) }}" alt="gnet track" />
+    </div>
+    {% endif %}
+    {% if r['location_path'] %}
+    <div>
+      <h4>Location</h4>
+      <img class="img" src="{{ url_for('serve_uploads', fname=r['location_path']) }}" alt="location" />
+    </div>
+    {% endif %}
+  </div>
+
+  {% if r['latitude'] and r['longitude'] %}
+  <p><strong>Koordinat:</strong> {{ r['latitude'] }}, {{ r['longitude'] }}</p>
+  <iframe width="100%" height="240" style="border:0" loading="lazy" src="https://maps.google.com/maps?q={{ r['latitude'] }},{{ r['longitude'] }}&z=15&output=embed"></iframe>
+  {% endif %}
+</div>
+
+<h2>Respon Network Branch Parepare</h2>
+{% if session.get('role') in ['network','admin'] %}
+<form method="post" action="{{ url_for('report_respond', rid=r['id']) }}" class="form">
+  <label>Status
+    <select name="status" required>
+      <option>To Do</option>
+      <option>On Progress</option>
+      <option>Done</option>
+    </select>
+  </label>
+  <label>Catatan
+    <textarea name="notes" rows="3"></textarea>
+  </label>
+  <div id="progressFields" style="display:none;"> 
+    <label>Action Plan
+      <textarea name="action_plan" rows="3"></textarea>
+    </label>
+    <label>Estimate to Finish
+      <input type="date" name="estimate_finish" />
+    </label>
+  </div>
+  <div id="doneFields" style="display:none;">
+    <label>Tanggal Actual Selesai
+      <input type="date" name="actual_finish" />
+    </label>
+  </div>
+  <button type="submit" class="btn-primary full">Simpan Respon</button>
+</form>
+<script>
+  const statusSel = document.querySelector('select[name="status"]');
+  const pf = document.getElementById('progressFields');
+  const df = document.getElementById('doneFields');
+  function toggle(){
+    pf.style.display = statusSel.value==='On Progress' ? 'block':'none';
+    df.style.display = statusSel.value==='Done' ? 'block':'none';
+  }
+  statusSel.addEventListener('change', toggle);
+  toggle();
+</script>
+{% else %}
+<p class="muted">Hanya Network yang dapat menginput respon.</p>
+{% endif %}
+
+<div class="card" style="margin-top:16px;">
+  <h3>Riwayat Respon</h3>
+  <table class="table">
+    <thead>
+      <tr><th>Waktu</th><th>Status</th><th>Responder</th><th>Catatan</th><th>Action Plan</th><th>ETF</th><th>Actual</th></tr>
+    </thead>
+    <tbody>
+      {% for s in responses %}
+        <tr>
+          <td>{{ s['created_at'] }}</td>
+          <td>{{ s['status'] }}</td>
+          <td>{{ s['responder_name'] }}</td>
+          <td>{{ s['notes'] or '' }}</td>
+          <td>{{ s['action_plan'] or '' }}</td>
+          <td>{{ s['estimate_finish'] or '' }}</td>
+          <td>{{ s['actual_finish'] or '' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
